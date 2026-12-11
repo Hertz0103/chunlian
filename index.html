@@ -377,7 +377,7 @@ function bind(){
   if (dr) dr.onclick=()=>{
     const F=C.fortune, tube=$("#tube"), slip=$("#slip");
     dr.disabled=true; dr.textContent=F.shaking; slip.classList.remove("show");
-    tube.classList.remove("shake"); void tube.offsetWidth; tube.classList.add("shake");
+    tube.classList.remove("shake"); tube.getBoundingClientRect(); tube.classList.add("shake");
     setTimeout(()=>{
       let i; do{ i=Math.random()*F.sticks.length|0 }while(F.sticks.length>1 && i===dr._last); dr._last=i;
       const k=F.sticks[i];
