@@ -25,7 +25,7 @@
 const CONTENT = {
 
   /* Google 試算表網址：把結尾是 /exec 的網址貼在引號裡 */
-  sheetUrl: "",
+  sheetUrl: "https://script.google.com/macros/s/AKfycbwbnNqsL6W3z6pXYz5UqRrGknP09Y3woXu_yE6WBViM6dT2FJsCY-US0JMVBrMEV1kJ/exec",
 
   /* ── 封面 ── */
   form: {
