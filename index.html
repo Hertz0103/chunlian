@@ -228,7 +228,6 @@ const C = CONTENT;
 const $ = s => document.querySelector(s);
 const stage = $("#stage");
 const BRUSH = `<svg class="brush-line" viewBox="0 0 120 14"><path d="M4 9 C 30 3, 60 12, 116 5"/></svg>`;
-const ICONS = ["couplet","doufang","custom","yes","no"];
 const ans = {};          // 回答：{ 題目id: 值 }
 const others = {};       // 「其他」的文字
 let view = "cover";      // "cover" | 分頁 index | "thanks"
@@ -311,7 +310,7 @@ function renderQ(q){
     const cur = ans[q.id] || (q.type==="multi"?[]:"");
     h += `<div class="opts">` + q.options.map(o=>{
       const sel = q.type==="multi" ? cur.includes(o.text) : cur===o.text;
-      const ico = o.icon && ICONS.includes(o.icon) ? `<span class="ico"><img src="icon-${o.icon}.webp" alt="" width="44" height="44"></span>` : "";
+      const ico = o.icon ? `<span class="ico"><img src="icon-${o.icon}.webp" alt="" width="44" height="44"></span>` : "";
       return `<button class="opt ${sel?"sel":""} ${ico?"":"noico"}" data-opt="${q.id}" data-v="${esc(o.text)}">${ico}<span class="txt">${o.text}${o.sub?`<small>${o.sub}</small>`:""}</span></button>`;
     }).join("") + `</div>`;
     const oth = q.options.find(o=>o.other);

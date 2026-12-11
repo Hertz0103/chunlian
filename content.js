@@ -18,6 +18,8 @@
      "single"   單選
      "multi"    複選
    required: true 代表必填，拿掉或改成 false 就是選填。
+   圖示 icon 可用：couplet（對聯）doufang（斗方）custom（毛筆）
+                  yes（禮物）no（信封）fun（搞怪）
    ===================================================================== */
 
 const CONTENT = {
@@ -57,7 +59,7 @@ const CONTENT = {
           required: true,
           options: [
             { text: "當然要！",               icon: "couplet", next: "pick",   thanks: "A" },
-            { text: "給我一個驚喜",           icon: "yes",     next: "wish",   thanks: "B" },
+            { text: "給我一個驚喜", sub: "（交給我的靈感來決定）", icon: "yes", next: "wish", thanks: "B" },
             { text: "今年先不用，心意收到啦", icon: "no",      next: "submit", thanks: "C" },
           ],
         },
@@ -69,14 +71,13 @@ const CONTENT = {
       questions: [
         {
           id: "style",
-          type: "multi",
+          type: "single",
           label: "想要哪一款？",
-          hint: "可複選",
           options: [
             { text: "經典全套款", sub: "上聯、下聯、橫批", icon: "couplet" },
             { text: "單字極簡款", sub: "單字或複合字",     icon: "doufang" },
             { text: "單條春聯款", sub: "七字吉祥話",       icon: "custom" },
-            { text: "搞怪創意款", sub: "準時下班、拒絕內耗" },
+            { text: "搞怪創意款", sub: "準時下班、拒絕內耗", icon: "fun" },
           ],
         },
         {
@@ -129,7 +130,7 @@ const CONTENT = {
     A: {
       title: "許願成功！",
       name: "{名字}",
-      text: "你的春聯需求已收到，接下來就交給我的毛筆了。<br>好運製作中，進度視靈感與手腕狀況而定。<br><br>2027，一起過得更好！",
+      text: "謝謝你許下這個願望，我收到了！<br>接下來我會一筆一畫，慢慢寫給你，<br>寫好了再跟你說一聲。<br><br>願 2027 的你，平安順心，好事都來。",
     },
     B: {
       title: "神秘春聯盲盒，準備中！",
