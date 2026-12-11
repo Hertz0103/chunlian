@@ -206,6 +206,31 @@
   .intro{font-size:16px;line-height:1.85;color:var(--ink-soft);margin:6px 0 22px;text-align:left}
   .thanks-name{font-size:20px;color:var(--red);margin:0 0 8px;font-weight:700}
   .opt.noico{padding-left:18px}
+  .brand-t{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:.15em}
+  /* 小羊對話 */
+  .sheep-wrap{position:relative;display:inline-block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sheep-wrap .tap{position:absolute;right:6%;bottom:8%;font-size:12px;color:var(--ink-soft);background:#fbf3e4;border:1.5px solid rgba(52,41,31,.4);border-radius:10px;padding:2px 8px;animation:tapHint 1.6s ease-in-out infinite}
+  @keyframes tapHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .bubble{position:absolute;left:50%;top:14px;transform:translate(-50%,-100%) scale(.6);opacity:0;white-space:nowrap;
+    background:#fffaf0;border:2px solid var(--ink);border-radius:16px 18px 14px 18px;padding:8px 14px;font-size:16px;
+    transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s;pointer-events:none;z-index:3}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fffaf0;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+  .bubble.show{opacity:1;transform:translate(-50%,-100%) scale(1)}
+  .sheep-wrap.boing .mascot{animation:boing .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.08,.9) translateY(4px)}60%{transform:scale(.95,1.08) translateY(-14px)}100%{transform:scale(1)}}
+  /* 抽籤 */
+  .fortune{margin:6px auto 4px;text-align:center}
+  .tube{width:96px;height:auto;display:block;margin:4px auto 10px;transform-origin:50% 90%}
+  .tube.shake{animation:shake .12s ease-in-out 8 alternate}
+  @keyframes shake{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+  .slip{display:none;margin:4px auto 14px;max-width:300px;background:var(--red);color:#fbe7d2;border-radius:6px;padding:16px 18px;
+    box-shadow:inset 0 0 0 2px rgba(200,150,80,.6),0 6px 16px -8px rgba(70,30,20,.5);animation:slipIn .5s cubic-bezier(.2,1.4,.4,1) both}
+  .slip.show{display:block}
+  @keyframes slipIn{from{opacity:0;transform:translateY(30px) rotateX(70deg)}to{opacity:1;transform:none}}
+  .slip .lv{display:inline-block;background:var(--gold);color:#fff;border-radius:4px;padding:1px 8px;font-size:13px;letter-spacing:.2em;margin-bottom:6px}
+  .slip .tt{font-size:22px;font-weight:700;letter-spacing:.12em;margin-bottom:4px}
+  .slip .tx{font-size:15px;line-height:1.7;color:#fbe7d2}
+  .btn.ghost{background:transparent;color:var(--red);box-shadow:none;border:2px solid var(--red);font-size:17px;padding:10px 22px}
 </style>
 </head>
 <body>
@@ -214,7 +239,7 @@
 </svg>
 <div class="scene">
   <header>
-    <div class="brand"><img src="logo.webp" alt="手寫春聯" class="logo"></div>
+    <div class="brand"><span class="seal">春</span><span class="brand-t" id="brand"></span></div>
     <div class="progress" id="progress"></div>
   </header>
   <main class="stage" id="stage"></main>
@@ -227,6 +252,17 @@
 const C = CONTENT;
 const $ = s => document.querySelector(s);
 const stage = $("#stage");
+const TUBE = `<svg class="tube" id="tube" viewBox="0 0 100 130" aria-hidden="true">
+  <g stroke="#6e2e20" stroke-width="2.5" stroke-linecap="round">
+    <rect x="34" y="6" width="7" height="50" rx="2" fill="#e9cf9f" transform="rotate(-10 37 56)"/>
+    <rect x="46" y="2" width="7" height="54" rx="2" fill="#e9cf9f"/>
+    <rect x="58" y="8" width="7" height="48" rx="2" fill="#e9cf9f" transform="rotate(9 61 56)"/>
+    <rect x="52" y="14" width="7" height="42" rx="2" fill="#c43d2b" transform="rotate(4 55 56)"/>
+  </g>
+  <path d="M22 48 h56 l-5 74 a6 6 0 0 1 -6 6 h-34 a6 6 0 0 1 -6 -6z" fill="#b94435" stroke="#6e2e20" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M26 62 h48 M27 110 h46" stroke="#c89650" stroke-width="2.5"/>
+  <text x="50" y="94" text-anchor="middle" font-size="22" font-weight="700" fill="#fbe7d2" font-family="LXGW WenKai TC, serif">籤</text>
+</svg>`;
 const BRUSH = `<svg class="brush-line" viewBox="0 0 120 14"><path d="M4 9 C 30 3, 60 12, 116 5"/></svg>`;
 const ans = {};          // 回答：{ 題目id: 值 }
 const others = {};       // 「其他」的文字
@@ -236,6 +272,7 @@ let thanksKey = "A";
 
 document.title = C.form.title;
 $("#footer").textContent = C.form.footer;
+$("#brand").textContent = C.form.brand || C.form.title;
 
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fill(t){ return String(t||"").replace(/\{名字\}/g, esc(ans.name||"")); }
@@ -267,7 +304,7 @@ function render(){
   let html="";
   if (view==="cover"){
     html = `<div class="cover">
-      <img class="mascot" src="hero.webp" alt="">
+      <div class="sheep-wrap" id="sheep"><div class="bubble" id="bubble"></div><img class="mascot" src="hero.webp" alt="點我"><span class="tap">點我</span></div>
       <h1>${C.form.title}</h1>
       <div style="display:flex;justify-content:center">${BRUSH}</div>
       <div class="intro">${C.form.intro}</div>
@@ -280,6 +317,10 @@ function render(){
       <h2>${fill(t.title)}</h2>
       ${t.name ? `<p class="thanks-name">${fill(t.name)}</p>` : ""}
       <p class="sub">${fill(t.text)}</p>
+      ${C.fortune && C.fortune.sticks && C.fortune.sticks.length ? `<div class="fortune">
+        ${TUBE}
+        <div class="slip" id="slip"></div>
+        <button class="btn ghost" id="draw">${C.fortune.button}</button></div>` : ""}
       <img class="mascot done" src="done.webp" alt=""></div>`;
     progress(99);
   } else {
@@ -323,6 +364,28 @@ function renderQ(q){
 
 /* ---------- 互動 ---------- */
 function bind(){
+  const sh=$("#sheep");
+  if (sh) sh.onclick=()=>{
+    const lines=C.sheepLines||[]; if(!lines.length) return;
+    let i; do{ i=Math.random()*lines.length|0 }while(lines.length>1 && i===sh._last); sh._last=i;
+    const b=$("#bubble"); b.textContent=lines[i]; b.classList.add("show");
+    sh.classList.remove("boing"); void sh.offsetWidth; sh.classList.add("boing");
+    const tp=sh.querySelector(".tap"); if(tp) tp.remove();
+    clearTimeout(sh._t); sh._t=setTimeout(()=>b.classList.remove("show"),2200);
+  };
+  const dr=$("#draw");
+  if (dr) dr.onclick=()=>{
+    const F=C.fortune, tube=$("#tube"), slip=$("#slip");
+    dr.disabled=true; dr.textContent=F.shaking; slip.classList.remove("show");
+    tube.classList.remove("shake"); void tube.offsetWidth; tube.classList.add("shake");
+    setTimeout(()=>{
+      let i; do{ i=Math.random()*F.sticks.length|0 }while(F.sticks.length>1 && i===dr._last); dr._last=i;
+      const k=F.sticks[i];
+      slip.innerHTML=`<div class="lv">${k.level}</div><div class="tt">${k.title}</div><div class="tx">${k.text}</div>`;
+      void slip.offsetWidth; slip.classList.add("show"); confetti(14);
+      dr.disabled=false; dr.textContent=F.again;
+    },1050);
+  };
   stage.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act));
   stage.querySelectorAll("[data-in]").forEach(el=>{
     el.oninput=()=>{ ans[el.dataset.in]=el.value.trim(); clearErr(el.dataset.in); };
