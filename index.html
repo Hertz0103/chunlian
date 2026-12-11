@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手寫春聯，免費送</title>
+<meta name="description" content="每一張都是我親手寫的，想送給你。花一分鐘填一下，見面時拿給你。">
+<meta property="og:title" content="手寫春聯，免費送">
+<meta property="og:image" content="https://chunlian-gift.vercel.app/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="每一張都是我親手寫的，想送給你。花一分鐘填一下，見面時拿給你。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== 你可以改這裡的顏色 ===== */
+  :root{
+    --paper:#f9efdc;
+    --paper-2:#efe3cb;
+    --ink:#34291f;
+    --ink-soft:#5b524b;
+    --red:#b94435;
+    --red-deep:#8f3226;
+    --gold:#c89650;
+    --shadow: 0 1px 0 rgba(0,0,0,.04), 0 10px 30px -12px rgba(70,40,20,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", serif;
+    color:var(--ink);
+    background:var(--paper);
+    min-height:100dvh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 宣紙紋理 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:url("a/paper.webp"),
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(ellipse at 90% 90%, rgba(196,61,43,.06), transparent 55%);
+  }
+  .scene{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px}
+
+  /* 頂部 */
+  header{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink-soft);letter-spacing:.1em}
+  .brand .seal{width:30px;height:30px;background:var(--red);color:#fbe9d8;display:grid;place-items:center;font-size:15px;border-radius:4px;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+  .progress{display:flex;gap:7px}
+  .progress i{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid var(--red);border-radius:2px;transition:.35s}
+  .progress i.on{background:var(--red)}
+
+  /* 卡片 */
+  .stage{position:relative;width:100%;max-width:520px;flex:1;display:flex;align-items:flex-start}
+  .card{
+    position:relative;width:100%;
+    background:linear-gradient(180deg,#fbf6ea, #f7efdd);
+    border-radius:18px 22px 16px 24px / 20px 16px 24px 18px;
+    box-shadow:var(--shadow);
+    padding:34px 26px 26px;
+    animation:cardIn .55s cubic-bezier(.2,.9,.25,1.15) both;
+  }
+  .card::after{ /* 毛邊框 */
+    content:"";position:absolute;inset:7px;pointer-events:none;
+    border:1.5px solid rgba(42,37,34,.55);
+    border-radius:14px 18px 12px 20px / 16px 12px 20px 14px;
+    filter:url(#rough);
+  }
+  .card.out{animation:cardOut .35s ease-in both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(26px) rotate(1.5deg) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes cardOut{to{opacity:0;transform:translateX(-40px) rotate(-3deg)}}
+
+  .step-no{font-size:13px;color:var(--red);letter-spacing:.3em;margin-bottom:6px}
+  h1,h2{font-weight:700;margin:0 0 6px;line-height:1.35}
+  h1{font-size:34px;letter-spacing:.06em}
+  h2{font-size:25px;letter-spacing:.04em}
+  .brush-line{display:block;width:120px;height:14px;margin:4px 0 14px}
+  .brush-line path{stroke:var(--red);stroke-width:6;fill:none;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:draw .9s .25s ease-out forwards;filter:url(#rough)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  p.sub{margin:0 0 20px;color:var(--ink-soft);font-size:16px;line-height:1.75}
+
+  /* 輸入 */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:15px;color:var(--ink-soft);margin-bottom:6px}
+  input[type=text],textarea{
+    width:100%;font:inherit;font-size:19px;color:var(--ink);
+    background:transparent;border:none;
+    border-bottom:2px solid var(--ink);padding:8px 2px;outline:none;
+    border-radius:0;
+  }
+  textarea{border:2px solid rgba(42,37,34,.7);border-radius:10px 14px 10px 12px;padding:10px 12px;min-height:96px;resize:vertical;line-height:1.6;background:rgba(255,255,255,.35)}
+  input[type=text]:focus{border-bottom-color:var(--red)}
+  textarea:focus{border-color:var(--red)}
+  ::placeholder{color:#b3a796}
+
+  /* 選項 = 小紅紙 */
+  .opts{display:grid;gap:12px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opts.chars{grid-template-columns:repeat(4,1fr)}
+  .opt{
+    position:relative;display:flex;align-items:center;gap:12px;
+    font:inherit;font-size:18px;color:var(--ink);text-align:left;
+    background:rgba(255,255,255,.45);
+    border:2px solid var(--ink);
+    border-radius:12px 16px 10px 14px / 14px 10px 16px 12px;
+    padding:14px 16px;cursor:pointer;
+    transition:transform .15s, background .2s, color .2s, box-shadow .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .opt:hover{transform:translateY(-2px) rotate(-.4deg);box-shadow:3px 4px 0 rgba(42,37,34,.15)}
+  .opt:active{transform:scale(.97)}
+  .opt .ico{flex:none;width:52px;height:52px;display:grid;place-items:center;transition:.2s}
+  .opt .ico img{width:44px;height:44px}
+  .opt .txt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
+  .opt.sel{background:var(--red);border-color:var(--red-deep);color:#fdf0e2}
+  .opt.sel .txt small{color:#f6d6c4}
+  .opt.sel .ico{background:#fbf3e4;border-radius:50%}
+  .opt.sel::after{
+    content:"✓";position:absolute;top:-10px;right:-8px;width:26px;height:26px;border-radius:50%;
+    background:var(--gold);color:#fff;display:grid;place-items:center;font-size:14px;
+    animation:pop .3s cubic-bezier(.3,1.6,.5,1) both;
+  }
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+  .opts.chars .opt{justify-content:center;aspect-ratio:1;padding:0;}
+  .opts.chars .opt span.dia{
+    position:absolute;width:62%;aspect-ratio:1;
+    background:var(--red);transform:rotate(45deg);border-radius:4px;transition:.2s;
+    box-shadow:inset 0 0 0 2px rgba(200,150,80,.55)
+  }
+  .opts.chars .opt img.ch{position:relative;width:58%;height:auto}
+  .opts.chars .opt.sel{background:#34291f;border-color:#34291f}
+  .opts.chars .opt.sel span.dia{background:var(--gold)}
+
+  /* 數量 */
+  .qty{display:flex;align-items:center;gap:14px;margin-top:6px}
+  .qty button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:transparent;font:inherit;font-size:22px;cursor:pointer;color:var(--ink)}
+  .qty button:active{transform:scale(.9)}
+  .qty output{font-size:26px;min-width:28px;text-align:center}
+  .qty-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1.5px dashed rgba(42,37,34,.3)}
+  .qty-row:last-child{border:none}
+  .qty-row .name{font-size:18px}
+
+  /* 按鈕 */
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-top:24px;gap:12px}
+  .btn{
+    font:inherit;font-size:19px;letter-spacing:.15em;cursor:pointer;
+    padding:12px 26px;border:none;color:#fdf0e2;background:var(--red);
+    border-radius:10px 14px 9px 13px / 12px 9px 14px 10px;
+    box-shadow:0 4px 0 var(--red-deep);transition:transform .1s, box-shadow .1s, opacity .2s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-deep)}
+  .btn[disabled]{opacity:.35;pointer-events:none}
+  .back{background:none;border:none;font:inherit;font-size:16px;color:var(--ink-soft);cursor:pointer;padding:8px 4px}
+  .back:hover{color:var(--ink)}
+  .hint{font-size:14px;color:var(--red);min-height:20px;margin-top:8px}
+
+  /* 封面 */
+  .cover{text-align:center}
+  .couplet-demo{display:flex;justify-content:center;gap:16px;margin:8px 0 20px}
+  .strip{
+    background:var(--red);color:#fbe7d2;writing-mode:vertical-rl;
+    font-size:24px;font-weight:700;letter-spacing:.18em;
+    padding:14px 8px;border-radius:3px;box-shadow:2px 3px 0 rgba(0,0,0,.12);
+    animation:sway 4s ease-in-out infinite;transform-origin:top center;
+  }
+  .strip:nth-child(3){animation-delay:-2s}
+  @keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+  .mascot{width:min(240px,62vw);height:auto;margin:-6px auto 4px;display:block}
+  .mascot.done{width:min(190px,50vw);margin-top:8px}
+  .brand .logo{height:36px;width:auto;display:block}
+  .mascot{animation:hop 2.6s ease-in-out infinite}
+  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  /* 完成印章 */
+  .stamp{width:120px;height:120px;display:block;margin:4px auto 16px;
+    animation:stamp .55s cubic-bezier(.2,1.6,.4,1) .15s both;}
+  @keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-20deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+
+  /* 飄落的梅花 */
+  .petal{position:fixed;top:-30px;z-index:0;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translate(var(--dx), 110vh) rotate(var(--rot))}}
+
+  .summary{background:rgba(255,255,255,.45);border:1.5px dashed rgba(42,37,34,.4);border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.8;text-align:left;margin-bottom:6px}
+  .summary b{color:var(--red)}
+
+  footer{position:relative;z-index:1;text-align:center;font-size:13px;color:#a39785;padding:0 0 18px;letter-spacing:.1em}
+
+  @media (max-width:420px){
+    h1{font-size:29px} h2{font-size:22px}
+    .card{padding:30px 20px 22px}
+    .opts.two{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 手繪抖動濾鏡 -->
+<svg width="0" height="0" style="position:absolute">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>
+</svg>
+
+<div class="scene">
+  <header>
+    <div class="brand"><img src="a/logo.webp" alt="手寫春聯" class="logo"></div>
+    <div class="progress" id="progress"></div>
+  </header>
+  <main class="stage" id="stage"></main>
+</div>
+<footer>一筆一畫，寫給你</footer>
+
+<script>
+/* ============================================================
+   ① 貼上你的 Google Apps Script 網址（部署成網頁應用程式後拿到的 /exec 網址）
+   ============================================================ */
+const SHEET_URL = "";
+
+/* ② 可以改的文字 */
+const TEXT = {
+  coverTitle: "今年也寫春聯囉！",
+  coverSub: "每一張都是我親手寫的，想送給你。<br>花一分鐘填一下，見面時拿給你。",
+};
+const COUPLET_THEMES = [
+  {v:"平安健康", d:"闔家平安、身體健康"},
+  {v:"財源廣進", d:"生意興隆、荷包滿滿"},
+  {v:"學業事業", d:"考試順利、工作順心"},
+  {v:"讓你決定", d:"交給你挑"},
+];
+const DOUFANG_CHARS = ["福","春","財","安","喜","順","滿","吉"];
+const CHAR_IMG = {福:"c1",春:"c2",財:"c3",安:"c4",喜:"c5",順:"c6",滿:"c7",吉:"c8"};
+
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+const data = {
+  name:"", need:"", types:[], coupletTheme:"", coupletQty:1,
+  doufangChars:[], doufangQty:{}, customText:"", customQty:1,
+  contact:"", pickup:"", message:""
+};
+
+/* --- 小插圖（原創手繪風 SVG）--- */
+const ICON = Object.fromEntries(["couplet","doufang","custom","yes","no"].map(k=>[k,`<img src="a/icon-${k}.webp" alt="" width="48" height="48">`]));
+const BRUSH = `<svg class="brush-line" viewBox="0 0 120 14"><path d="M4 9 C 30 3, 60 12, 116 5"/></svg>`;
+
+/* 小羊（2027 羊年）原創插圖 */
+const HERO = `<img class="mascot" src="a/hero.webp" alt="">`;
+const DONE = `<img class="mascot done" src="a/done.webp" alt="">`;
+
+/* --- 步驟定義 --- */
+const steps = [
+  { id:"cover", render(){
+      return `<div class="cover">
+        ${HERO}
+        <h1>${TEXT.coverTitle}</h1>
+        <div style="display:flex;justify-content:center">${BRUSH}</div>
+        <p class="sub">${TEXT.coverSub}</p>
+        <button class="btn" data-next>開始填寫</button>
+      </div>`;
+    }, valid:()=>true },
+
+  { id:"name", title:"你的名字是？", sub:"綽號也可以，我認得出來就好",
+    render(){ return `<div class="field"><input type="text" id="f-name" maxlength="30" placeholder="例如：小美" value="${esc(data.name)}"></div>`; },
+    bind(){ const i=$("#f-name"); i.focus(); i.oninput=()=>{data.name=i.value.trim();refresh();}; i.onkeydown=e=>{if(e.key==="Enter")next();}; },
+    valid:()=>data.name.length>0 },
+
+  { id:"need", title: ()=>`${esc(data.name)}，今年想要春聯嗎？`, sub:"不需要也沒關係，留句話給我也很開心",
+    render(){ return `<div class="opts two">
+        ${opt("need","要","想要！", "", ICON.yes, data.need==="要")}
+        ${opt("need","不用","今年先不用", "", ICON.no, data.need==="不用")}
+      </div>`; },
+    bind(){ bindSingle("need", ()=>setTimeout(next,280)); },
+    valid:()=>!!data.need },
+
+  { id:"types", skip:()=>data.need!=="要", title:"想要哪幾種？", sub:"可以複選",
+    render(){ return `<div class="opts">
+        ${opt("types","對聯","一副對聯","上聯、下聯，加一張橫批",ICON.couplet,data.types.includes("對聯"))}
+        ${opt("types","斗方","斗方","菱形的單字，像「福」「春」",ICON.doufang,data.types.includes("斗方"))}
+        ${opt("types","客製","客製字句","你決定內容，我來寫",ICON.custom,data.types.includes("客製"))}
+      </div>`; },
+    bind(){ bindMulti("types", data.types); },
+    valid:()=>data.types.length>0 },
+
+  { id:"couplet", skip:()=>!data.types.includes("對聯"), title:"對聯想要什麼主題？", sub:"我會照主題挑一副吉祥話",
+    render(){ return `<div class="opts two">
+        ${COUPLET_THEMES.map(t=>opt("coupletTheme",t.v,t.v,t.d,"",data.coupletTheme===t.v)).join("")}
+      </div>
+      <div class="qty-row" style="margin-top:14px"><span class="name">要幾副？</span>${qty("coupletQty",1,3)}</div>`; },
+    bind(){ bindSingle("coupletTheme"); bindQty(); },
+    valid:()=>!!data.coupletTheme },
+
+  { id:"doufang", skip:()=>!data.types.includes("斗方"), title:"想要哪些字？", sub:"點選想要的字，可以選很多個",
+    render(){ return `<div class="opts chars">
+        ${DOUFANG_CHARS.map(c=>`<button class="opt ${data.doufangChars.includes(c)?"sel":""}" data-k="doufangChars" data-v="${c}"><span class="dia"></span><img class="ch" src="a/${CHAR_IMG[c]}.webp" alt="${c}"></button>`).join("")}
+      </div>
+      <div id="dq" style="margin-top:12px"></div>`; },
+    bind(){
+      const draw=()=>{ $("#dq").innerHTML = data.doufangChars.map(c=>`<div class="qty-row"><span class="name">「${c}」要幾張？</span>${qty("dq_"+c,1,5,data.doufangQty[c]||1)}</div>`).join(""); bindQty(); };
+      bindMulti("doufangChars", data.doufangChars, ()=>{ data.doufangChars.forEach(c=>data.doufangQty[c]=data.doufangQty[c]||1); draw(); });
+      draw();
+    },
+    valid:()=>data.doufangChars.length>0 },
+
+  { id:"custom", skip:()=>!data.types.includes("客製"), title:"想寫什麼字？", sub:"告訴我內容和樣式，例如直式或橫式",
+    render(){ return `<div class="field"><textarea id="f-custom" maxlength="200" placeholder="例如：「好運連連」，橫式">${esc(data.customText)}</textarea></div>
+      <div class="qty-row"><span class="name">要幾張？</span>${qty("customQty",1,3)}</div>`; },
+    bind(){ const t=$("#f-custom"); t.focus(); t.oninput=()=>{data.customText=t.value.trim();refresh();}; bindQty(); },
+    valid:()=>data.customText.length>0 },
+
+  { id:"contact", skip:()=>data.need!=="要", title:"寫好要怎麼聯絡你？", sub:"留一個找得到你的方式，寫好我再約你拿",
+    render(){ return `<div class="field"><label>聯絡方式</label><input type="text" id="f-contact" maxlength="60" placeholder="LINE ID、電話或 IG" value="${esc(data.contact)}"></div>
+      <div class="field"><label>什麼時候方便見面？（選填）</label><input type="text" id="f-pickup" maxlength="60" placeholder="例如：一月中的週末" value="${esc(data.pickup)}"></div>`; },
+    bind(){ const c=$("#f-contact"),p=$("#f-pickup"); c.focus(); c.oninput=()=>{data.contact=c.value.trim();refresh();}; p.oninput=()=>{data.pickup=p.value.trim();}; },
+    valid:()=>data.contact.length>0 },
+
+  { id:"message", title:"最後，有什麼想對我說的嗎？", sub:"新年願望或任何話都可以（選填）",
+    render(){ return `<div class="field"><textarea id="f-msg" maxlength="300" placeholder="新年快樂！">${esc(data.message)}</textarea></div>`; },
+    bind(){ const t=$("#f-msg"); t.oninput=()=>{data.message=t.value.trim();}; },
+    valid:()=>true, nextLabel:"下一步 →" },
+
+  { id:"review", title:"確認一下內容", sub:"沒問題就按送出",
+    render(){ return `<div class="summary">${summaryHTML()}</div>`; },
+    valid:()=>true, nextLabel:"送出", submit:true },
+
+  { id:"done", render(){
+      const yes = data.need==="要";
+      return `<div class="cover">
+        <img class="stamp" src="a/stamp.webp" alt="收到">
+        <h2>謝謝${esc(data.name)}！</h2>
+        <p class="sub">${yes ? "收到了！我會好好寫，<br>寫好再約你拿。" : "收到你的話了，<br>祝你新年快樂！"}</p>
+        ${DONE}
+      </div>`;
+    }, noNav:true },
+];
+
+/* --- 流程 --- */
+let cur = 0;
+function visible(){ return steps.filter(s=>!s.skip || !s.skip()); }
+function render(){
+  const vs = visible(); const s = vs[cur];
+  const qSteps = vs.filter(x=>x.title); const qi = qSteps.indexOf(s);
+  const allOn = s.id==="done";
+  $("#progress").innerHTML = qSteps.map((_,i)=>`<i class="${(allOn||i<=qi)?"on":""}"></i>`).join("");
+  let html = "";
+  if (s.title){
+    const t = typeof s.title==="function"? s.title() : s.title;
+    const label = s.submit ? "最 後 一 步" : `第 ${toHan(qi+1)} 題`;
+    html += `<div class="step-no">${label}</div><h2>${t}</h2>${BRUSH}`;
+    if (s.sub) html += `<p class="sub">${s.sub}</p>`;
+  }
+  html += s.render();
+  if (s.title && !s.noNav){
+    html += `<div class="hint" id="hint"></div><div class="nav">
+      <button class="back" data-back>${cur>0?"← 上一題":""}</button>
+      <button class="btn" data-next>${s.nextLabel||"下一題 →"}</button></div>`;
+  }
+  stage.innerHTML = `<section class="card">${html}</section>`;
+  stage.querySelectorAll("[data-next]").forEach(b=>b.onclick=next);
+  stage.querySelectorAll("[data-back]").forEach(b=>b.onclick=back);
+  s.bind && s.bind();
+  refresh();
+  if (s.id==="done") confetti(36);
+}
+function refresh(){
+  const s = visible()[cur]; const b = stage.querySelector(".btn[data-next]");
+  if (b && s.valid) b.disabled = !s.valid();
+}
+let moving = false;
+function go(dir){
+  if (moving) return; moving = true;
+  const card = stage.querySelector(".card");
+  card.classList.add("out");
+  setTimeout(()=>{ moving = false; cur += dir; render(); window.scrollTo({top:0,behavior:"smooth"}); }, 260);
+}
+async function next(){
+  const s = visible()[cur];
+  if (s.valid && !s.valid()) return;
+  if (s.submit){
+    const b = stage.querySelector(".btn[data-next]"); b.disabled = true; b.textContent = "送出中…";
+    try { await send(); go(1); }
+    catch(e){ $("#hint").textContent = "送出失敗了，請再試一次"; b.disabled=false; b.textContent="再試一次"; }
+    return;
+  }
+  // 可能因為選擇改變了後續題目，確保索引正確
+  go(1);
+}
+function back(){ if (cur>0) go(-1); }
+
+/* --- 送到 Google 試算表 --- */
+function payload(){
+  const yes = data.need==="要";
+  return {
+    name:data.name,
+    need:data.need,
+    couplet: yes && data.types.includes("對聯") ? `${data.coupletTheme} ×${data.coupletQty}` : "",
+    doufang: yes && data.types.includes("斗方") ? data.doufangChars.map(c=>`${c}×${data.doufangQty[c]||1}`).join("、") : "",
+    custom:  yes && data.types.includes("客製") ? `${data.customText}（×${data.customQty}）` : "",
+    contact: yes ? data.contact : "",
+    pickup:  yes ? data.pickup : "",
+    message: data.message,
+  };
+}
+async function send(){
+  const body = JSON.stringify(payload());
+  if (!SHEET_URL){ // 尚未設定試算表：先存在瀏覽器，方便測試
+    console.log("[測試模式] 尚未設定 SHEET_URL，資料：", body);
+    await new Promise(r=>setTimeout(r,600)); return;
+  }
+  await fetch(SHEET_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body });
+}
+function summaryHTML(){
+  const p = payload(); const rows = [["名字",p.name],["春聯",p.need==="要"?"想要":"今年先不用"]];
+  if (p.couplet) rows.push(["對聯",p.couplet]);
+  if (p.doufang) rows.push(["斗方",p.doufang]);
+  if (p.custom)  rows.push(["客製",p.custom]);
+  if (p.contact) rows.push(["聯絡",p.contact]);
+  if (p.pickup)  rows.push(["時間",p.pickup]);
+  if (p.message) rows.push(["想說的話",p.message]);
+  return rows.map(([k,v])=>`<div><b>${k}</b>　${esc(v)}</div>`).join("");
+}
+
+/* --- 小工具 --- */
+function opt(k,v,label,small,ico,sel){
+  return `<button class="opt ${sel?"sel":""}" data-k="${k}" data-v="${v}">${ico?`<span class="ico">${ico}</span>`:""}<span class="txt">${label}${small?`<small>${small}</small>`:""}</span></button>`;
+}
+function bindSingle(k, after){
+  stage.querySelectorAll(`.opt[data-k="${k}"]`).forEach(b=>b.onclick=()=>{
+    stage.querySelectorAll(`.opt[data-k="${k}"]`).forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel"); data[k]=b.dataset.v; refresh(); after && after();
+  });
+}
+function bindMulti(k, arr, after){
+  stage.querySelectorAll(`.opt[data-k="${k}"]`).forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v, i=arr.indexOf(v);
+    if (i>=0) arr.splice(i,1); else arr.push(v);
+    b.classList.toggle("sel"); refresh(); after && after();
+  });
+}
+function qty(key,min,max,val){
+  const v = val ?? data[key];
+  return `<div class="qty" data-q="${key}" data-min="${min}" data-max="${max}"><button type="button" data-d="-1">−</button><output>${v}</output><button type="button" data-d="1">＋</button></div>`;
+}
+function bindQty(){
+  stage.querySelectorAll(".qty").forEach(q=>{
+    q.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      const key=q.dataset.q, out=q.querySelector("output");
+      const n=Math.min(+q.dataset.max, Math.max(+q.dataset.min, +out.textContent + +b.dataset.d));
+      out.textContent=n;
+      if (key.startsWith("dq_")) data.doufangQty[key.slice(3)]=n; else data[key]=n;
+    });
+  });
+}
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toHan(n){ return "零一二三四五六七八九十"[n] || n; }
+
+/* 梅花飄落 */
+function confetti(n){
+  for (let i=0;i<n;i++){
+    const el=document.createElement("div"); el.className="petal";
+    el.innerHTML=`<img src="a/petal-${i%3+1}.webp" width="${18+Math.random()*12|0}" alt="">`;
+    el.style.left=Math.random()*100+"vw";
+    el.style.setProperty("--dx",(Math.random()*120-60)+"px");
+    el.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+    el.style.animationDuration=(3.5+Math.random()*3)+"s";
+    el.style.animationDelay=(Math.random()*1.2)+"s";
+    document.body.appendChild(el); setTimeout(()=>el.remove(),8000);
+  }
+}
+setInterval(()=>{ if (document.visibilityState==="visible") confetti(1); }, 2600);
+
+render();
+</script>
+</body>
+</html>
