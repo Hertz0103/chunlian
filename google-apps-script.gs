@@ -1,37 +1,48 @@
 /**
- * 春聯表單 → Google 試算表
+ * 春聯許願池 → Google 試算表
  *
  * 設定方式：
  * 1. 新建一個 Google 試算表
  * 2. 上方選單「擴充功能 → Apps Script」
- * 3. 把這整份程式碼貼上（取代原本的內容），按儲存
+ * 3. 把這整份程式碼貼上（取代原本的內容），按儲存 💾
  * 4. 右上角「部署 → 新增部署作業」
- *    - 類型：網頁應用程式
+ *    - 齒輪選「網頁應用程式」
  *    - 執行身分：我
  *    - 誰可以存取：所有人
- * 5. 按部署、授權，複製拿到的「網頁應用程式網址」（結尾是 /exec）
- * 6. 把網址交給 Claude，或貼到 index.html 的 SHEET_URL
+ * 5. 按「部署」並授權，複製「網頁應用程式網址」（結尾是 /exec）
+ * 6. 把網址貼到 content.js 最上面的 sheetUrl 引號裡
+ *
+ * 欄位會依照網站上的題目自動產生；之後在 content.js 新增題目，
+ * 試算表也會自動多一欄，不用改這裡。
  */
-
-const HEADERS = ['填寫時間', '名字', '需要春聯', '對聯', '斗方', '客製字句', '聯絡方式', '方便時間', '想說的話'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(HEADERS);
-      sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#f4cccc');
-      sheet.setFrozenRows(1);
-    }
-    const d = JSON.parse(e.postData.contents);
-    const clean = v => String(v || '').slice(0, 500).replace(/^[=+\-@]/, "'$&"); // 防止被當成公式
-    sheet.appendRow([
-      new Date(),
-      clean(d.name), clean(d.need), clean(d.couplet), clean(d.doufang),
-      clean(d.custom), clean(d.contact), clean(d.pickup), clean(d.message)
-    ]);
+    const data = JSON.parse(e.postData.contents);
+    const fields = data.fields || [];
+
+    // 讀取或建立標題列
+    let headers = sheet.getLastRow() > 0
+      ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String)
+      : [];
+    if (headers.length === 0) headers = ['填寫時間'];
+    fields.forEach(f => { if (headers.indexOf(f.label) === -1) headers.push(f.label); });
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers])
+      .setFontWeight('bold').setBackground('#f4cccc');
+    sheet.setFrozenRows(1);
+
+    // 寫入一列
+    const clean = v => String(v || '').slice(0, 1000).replace(/^[=+\-@]/, "'$&"); // 避免被當成公式
+    const row = headers.map(h => {
+      if (h === '填寫時間') return new Date();
+      const f = fields.find(x => x.label === h);
+      return f ? clean(f.value) : '';
+    });
+    sheet.appendRow(row);
+
     return ContentService.createTextOutput(JSON.stringify({ ok: true }))
       .setMimeType(ContentService.MimeType.JSON);
   } finally {
@@ -40,5 +51,5 @@ function doPost(e) {
 }
 
 function doGet() {
-  return ContentService.createTextOutput('春聯表單接收中 ✿');
+  return ContentService.createTextOutput('春聯許願池接收中 ✿');
 }
